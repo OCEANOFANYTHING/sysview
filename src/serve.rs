@@ -2185,8 +2185,7 @@ pub fn load_tls(cert: &Path, key: &Path) -> Result<Arc<rustls::ServerConfig>, St
         .ok_or_else(|| format!("no PRIVATE KEY block in {}", key.display()))?;
     let key = PrivateKeyDer::try_from(key).map_err(|e| format!("bad private key: {e}"))?;
 
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
-    let config = rustls::ServerConfig::builder_with_provider(provider)
+    let config = rustls::ServerConfig::builder_with_provider(crate::update::tls_provider())
         .with_safe_default_protocol_versions()
         .map_err(|e| format!("TLS config error: {e}"))?
         .with_no_client_auth()

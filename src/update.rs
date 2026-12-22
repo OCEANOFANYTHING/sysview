@@ -301,6 +301,14 @@ pub fn post_webhook(url: &str, content_type: &str, body: &[u8]) -> Result<(), St
     Err("too many redirects".to_string())
 }
 
+/// The TLS crypto for the client and the server.
+// rustls marks ring as deprecated because it has no post-quantum key exchange. The alternative,
+// aws-lc, needs a C toolchain and a bigger binary, so ring stays until rustls removes it.
+#[allow(deprecated)]
+pub(crate) fn tls_provider() -> Arc<rustls::crypto::CryptoProvider> {
+    Arc::new(rustls::crypto::ring::default_provider())
+}
+
 /// Minimal HTTP/1.1 request over TLS (or plain HTTP). Only what GitHub and
 /// webhooks need: `Content-Length` and chunked bodies, and a few redirects.
 fn request_once(
@@ -370,8 +378,7 @@ fn request_once(
         roots
             .roots
             .extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
-        let config = rustls::ClientConfig::builder_with_provider(provider)
+        let config = rustls::ClientConfig::builder_with_provider(tls_provider())
             .with_safe_default_protocol_versions()
             .map_err(|e| format!("TLS setup failed: {e}"))?
             .with_root_certificates(roots)
