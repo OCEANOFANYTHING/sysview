@@ -122,6 +122,10 @@ jobs:
           mv artifacts/macos/sysview-mac-universal .
           sha256sum sysview-linux-x86_64-musl sysview-linux-aarch64-musl sysview-windows-x86_64.exe sysview-mac-universal > SHA256SUMS
           cat SHA256SUMS
+      - name: List of dependencies (SBOM), from GitHub's dependency graph
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/dependency-graph/sbom" --jq .sbom > sysview.spdx.json
       - name: Compose release notes from CHANGELOG
         run: |
           TAG="${GITHUB_REF_NAME}"
@@ -148,4 +152,5 @@ jobs:
             sysview-windows-x86_64.exe
             sysview-mac-universal
             SHA256SUMS
+            sysview.spdx.json
           body_path: notes.md
