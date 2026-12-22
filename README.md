@@ -74,7 +74,18 @@ chmod +x sysview-linux-x86_64-musl
 
 Verify the checksums in `SHA256SUMS` on the Release page before running.
 
-**Option 2 — build from source (Rust is build-time only).** The produced
+**Option 2 — Homebrew or Scoop.**
+
+```bash
+brew install oceanofanything/tap/sysview        # macOS and Linux
+```
+
+```powershell
+scoop bucket add ndco https://github.com/OCEANOFANYTHING/homebrew-tap   # Windows
+scoop install ndco/sysview
+```
+
+**Option 3 — build from source (Rust is build-time only).** The produced
 binary is identical in kind to the prebuilt one and needs no Rust to run:
 
 ```bash
