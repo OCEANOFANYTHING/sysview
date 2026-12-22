@@ -4,6 +4,11 @@ version = "0.5.1"
 edition = "2024"
 description = "Portable one-shot system stats viewer for Windows, Linux and macOS"
 license = "MIT"
+repository = "https://github.com/OCEANOFANYTHING/sysview"
+homepage = "https://oceanofanything.github.io/sysview/"
+keywords = ["system-monitor", "cli", "sysinfo", "dashboard", "prometheus"]
+categories = ["command-line-utilities"]
+exclude = [".github/", "site/", "docs/", "scripts/", "renovate.json"]
 
 [dependencies]
 anstream = "1.0.0"
