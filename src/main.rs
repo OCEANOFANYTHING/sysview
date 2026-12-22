@@ -18,7 +18,6 @@ use clap::{Parser, Subcommand, ValueEnum};
 use serde::Serialize;
 use std::io::Write;
 use std::path::PathBuf;
-use sysinfo::System;
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
 pub enum ColorMode {
@@ -469,7 +468,7 @@ fn main() {
         return;
     }
 
-    let mut sys = System::new();
+    let mut sys = collect::new_system();
     let opts = render::RenderOpts::from_cli(&cli);
     let section = cli.section.clone().unwrap_or(Section::Overview);
     let output = match section {
@@ -986,7 +985,7 @@ fn run_diff(cli: &Cli, before: PathBuf, after: Option<PathBuf>) {
             Err(e) => fail(&format!("sysview diff: {e}")),
         },
         None => {
-            let mut sys = System::new();
+            let mut sys = collect::new_system();
             ("live".to_string(), collect::overview_with(cli, &mut sys))
         }
     };
@@ -1014,7 +1013,7 @@ fn run_watch(cli: &Cli) {
             "note: --json with --watch prints one snapshot per clear; consider piping instead"
         );
     }
-    let mut sys = System::new();
+    let mut sys = collect::new_system();
     let interval = cli.interval.max(0.1);
     let opts = render::RenderOpts::from_cli(cli);
     let mut out = output_stream(cli);

@@ -18,29 +18,49 @@ use crate::{Cli, SortKey};
 /// shared, server-side history window: every client sees the same 240 points.
 pub const HISTORY_MAX: usize = 240;
 
+/// Unwraps a sysinfo reader. They all start out empty on Linux, macOS and
+/// Windows, so creating one only fails on a system sysinfo does not support.
+fn supported<T>(made: Result<T, sysinfo::Error>) -> T {
+    made.expect("sysview runs on Linux, macOS and Windows only")
+}
+
+/// An empty `System`, ready to be refreshed.
+pub fn new_system() -> System {
+    supported(System::new())
+}
+
+/// The network interfaces, read once.
+pub fn read_networks() -> Networks {
+    supported(Networks::new_with_refreshed_list())
+}
+
+/// Seconds since boot.
+pub fn uptime() -> u64 {
+    System::uptime().unwrap_or(0)
+}
+
+/// Load averages. `None` where they cannot be read, which is always the case
+/// on Windows.
+fn load_average() -> Option<LoadAvgInfo> {
+    let la = System::load_average().ok()?;
+    Some(LoadAvgInfo {
+        one: la.one,
+        five: la.five,
+        fifteen: la.fifteen,
+    })
+}
+
 /// Collects system-wide info. Uses static sysinfo accessors, so no
 /// `System` instance is needed.
 pub fn system_info() -> SystemInfo {
-    #[cfg(unix)]
-    let load_average = {
-        let la = System::load_average();
-        Some(LoadAvgInfo {
-            one: la.one,
-            five: la.five,
-            fifteen: la.fifteen,
-        })
-    };
-    #[cfg(not(unix))]
-    let load_average = None; // load average is not implemented on Windows
-
     SystemInfo {
-        hostname: System::host_name(),
-        os_name: System::name(),
-        os_version: System::os_version(),
-        kernel_version: System::kernel_version(),
+        hostname: System::host_name().ok(),
+        os_name: System::name().ok(),
+        os_version: System::os_version().ok(),
+        kernel_version: System::kernel_version().ok(),
         arch: std::env::consts::ARCH.to_string(),
-        uptime_secs: System::uptime(),
-        load_average,
+        uptime_secs: uptime(),
+        load_average: load_average(),
     }
 }
 
@@ -58,9 +78,8 @@ pub fn memory(sys: &mut System) -> MemoryInfo {
 }
 
 pub fn disks() -> Vec<DiskInfo> {
-    let disks = Disks::new_with_refreshed_list();
+    let disks = supported(Disks::new_with_refreshed_list());
     disks
-        .list()
         .iter()
         .map(|d| {
             let total = d.total_space();
@@ -90,13 +109,12 @@ pub fn disks() -> Vec<DiskInfo> {
 }
 
 pub fn networks() -> Vec<NetworkInfo> {
-    let networks = Networks::new_with_refreshed_list();
+    let networks = read_networks();
     let mut infos: Vec<NetworkInfo> = networks
-        .list()
         .iter()
         .map(|(name, data)| NetworkInfo {
-            name: name.clone(),
-            kind: crate::iface::classify(name),
+            name: name.to_string_lossy().into_owned(),
+            kind: crate::iface::classify(&name.to_string_lossy()),
             received: data.total_received(),
             transmitted: data.total_transmitted(),
         })
@@ -158,14 +176,14 @@ pub fn vmstat(sys: &mut System) -> VmstatInfo {
         swap_used: sys.used_swap(),
         swap_total: sys.total_swap(),
         cpu_usage: sys.global_cpu_usage(),
-        uptime_secs: System::uptime(),
+        uptime_secs: uptime(),
     }
 }
 
 /// Temperature sensors via sysinfo Components.
 pub fn sensors() -> SensorsInfo {
     SensorsInfo {
-        temperatures: temperatures_of(&Components::new_with_refreshed_list()),
+        temperatures: temperatures_of(&supported(Components::new_with_refreshed_list())),
     }
 }
 
@@ -491,13 +509,12 @@ pub struct CheckMetrics {
 /// Samples the values compared by `sysview check`. Deliberately lean: it warms
 /// CPU (two samples) and reads memory + disks, never the process table.
 pub fn check_metrics() -> CheckMetrics {
-    let mut sys = System::new();
+    let mut sys = new_system();
     sample_cpu(&mut sys);
     sys.refresh_memory();
 
-    let disks = Disks::new_with_refreshed_list();
+    let disks = supported(Disks::new_with_refreshed_list());
     let disks = disks
-        .list()
         .iter()
         .filter_map(|d| {
             let total = d.total_space();
@@ -511,11 +528,6 @@ pub fn check_metrics() -> CheckMetrics {
             ))
         })
         .collect::<Vec<_>>();
-
-    #[cfg(unix)]
-    let load_one = Some(System::load_average().one);
-    #[cfg(not(unix))]
-    let load_one = None;
 
     let total_mem = sys.total_memory();
     let total_swap = sys.total_swap();
@@ -531,7 +543,7 @@ pub fn check_metrics() -> CheckMetrics {
         } else {
             sys.used_swap() as f64 * 100.0 / total_swap as f64
         },
-        load_one,
+        load_one: load_average().map(|la| la.one),
         disks,
     }
 }
@@ -661,7 +673,6 @@ fn battery_minutes_left(dir: &Path) -> Option<u64> {
 /// Maps sysinfo components to the lean snapshot temperature list.
 fn temperatures_of(components: &Components) -> Vec<TemperatureInfo> {
     let mut temperatures: Vec<TemperatureInfo> = components
-        .list()
         .iter()
         .map(|c| TemperatureInfo {
             label: c.label().to_string(),
@@ -699,17 +710,17 @@ struct HostFacts {
 impl HostFacts {
     fn capture(sys: &System) -> Self {
         Self {
-            hostname: System::host_name(),
-            os_name: System::name(),
-            os_version: System::os_version(),
-            kernel_version: System::kernel_version(),
+            hostname: System::host_name().ok(),
+            os_name: System::name().ok(),
+            os_version: System::os_version().ok(),
+            kernel_version: System::kernel_version().ok(),
             arch: std::env::consts::ARCH.to_string(),
             cpu_model: sys
                 .cpus()
                 .first()
                 .map(|c| c.brand().trim().to_string())
                 .unwrap_or_else(|| "unknown".to_string()),
-            physical_cores: System::physical_core_count(),
+            physical_cores: System::physical_core_count().ok(),
             uid_names: uid_name_map(),
         }
     }
@@ -733,16 +744,16 @@ pub struct WebState {
 
 impl WebState {
     pub fn new(max_procs: usize) -> Self {
-        let mut sys = System::new();
+        let mut sys = new_system();
         // Warm up CPU + process sampling so the dashboard's very first poll
         // already has valid CPU usage numbers and per-process thread counts.
         warmup_snapshot(&mut sys);
         Self {
             facts: HostFacts::capture(&sys),
             sys,
-            nets: Networks::new_with_refreshed_list(),
-            disks: Disks::new_with_refreshed_list(),
-            components: Components::new_with_refreshed_list(),
+            nets: read_networks(),
+            disks: supported(Disks::new_with_refreshed_list()),
+            components: supported(Components::new_with_refreshed_list()),
             max_procs,
             last: None,
         }
@@ -795,7 +806,7 @@ fn web_snapshot(
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or(0);
-    let uptime = System::uptime();
+    let uptime = uptime();
     let total_mem = sys.total_memory();
     let uid_names = &facts.uid_names;
 
@@ -834,11 +845,10 @@ fn web_snapshot(
         .collect();
 
     let networks = nets
-        .list()
         .iter()
         .map(|(name, data)| WebNetworkInfo {
-            name: name.clone(),
-            kind: crate::iface::classify(name),
+            name: name.to_string_lossy().into_owned(),
+            kind: crate::iface::classify(&name.to_string_lossy()),
             received: data.total_received(),
             transmitted: data.total_transmitted(),
             rx_bps: data.received() as f64 / dt,
@@ -847,7 +857,6 @@ fn web_snapshot(
         .collect();
 
     let disks = disks
-        .list()
         .iter()
         .map(|d| {
             let total = d.total_space();
@@ -956,7 +965,7 @@ fn sample_cpu(sys: &mut System) {
 
 /// Builds a map of user id -> user name for process owner resolution.
 fn uid_name_map() -> HashMap<Uid, String> {
-    let users = Users::new_with_refreshed_list();
+    let users = supported(Users::new_with_refreshed_list());
     users
         .iter()
         .map(|u| (u.id().clone(), u.name().to_string()))
@@ -969,7 +978,7 @@ fn build_cpu(sys: &System) -> CpuInfo {
         model: first
             .map(|c| c.brand().trim().to_string())
             .unwrap_or_else(|| "unknown".to_string()),
-        physical_cores: System::physical_core_count(),
+        physical_cores: System::physical_core_count().ok(),
         logical_cores: sys.cpus().len(),
         usage: sys.global_cpu_usage(),
         cores: sys
@@ -977,7 +986,7 @@ fn build_cpu(sys: &System) -> CpuInfo {
             .iter()
             .map(|c| CpuCoreInfo {
                 name: c.name().to_string(),
-                usage: c.cpu_usage(),
+                usage: c.usage(),
                 frequency_mhz: c.frequency(),
             })
             .collect(),
@@ -997,7 +1006,7 @@ fn build_cpu_from_facts(sys: &System, facts: &HostFacts) -> CpuInfo {
             .iter()
             .map(|c| CpuCoreInfo {
                 name: c.name().to_string(),
-                usage: c.cpu_usage(),
+                usage: c.usage(),
                 frequency_mhz: c.frequency(),
             })
             .collect(),
@@ -1007,25 +1016,6 @@ fn build_cpu_from_facts(sys: &System, facts: &HostFacts) -> CpuInfo {
 /// Live system info for dashboards: static facts (hostname, OS, kernel,
 /// arch) come from the per-session cache, while uptime and load average stay
 /// current.
-#[cfg(unix)]
-fn web_system_info(facts: &HostFacts) -> SystemInfo {
-    let la = System::load_average();
-    SystemInfo {
-        hostname: facts.hostname.clone(),
-        os_name: facts.os_name.clone(),
-        os_version: facts.os_version.clone(),
-        kernel_version: facts.kernel_version.clone(),
-        arch: facts.arch.clone(),
-        uptime_secs: System::uptime(),
-        load_average: Some(LoadAvgInfo {
-            one: la.one,
-            five: la.five,
-            fifteen: la.fifteen,
-        }),
-    }
-}
-
-#[cfg(not(unix))]
 fn web_system_info(facts: &HostFacts) -> SystemInfo {
     SystemInfo {
         hostname: facts.hostname.clone(),
@@ -1033,8 +1023,8 @@ fn web_system_info(facts: &HostFacts) -> SystemInfo {
         os_version: facts.os_version.clone(),
         kernel_version: facts.kernel_version.clone(),
         arch: facts.arch.clone(),
-        uptime_secs: System::uptime(),
-        load_average: None, // load average is not implemented on Windows
+        uptime_secs: uptime(),
+        load_average: load_average(),
     }
 }
 
@@ -1061,7 +1051,7 @@ fn build_processes(sys: &System, cli: &Cli, uid_names: &HashMap<Uid, String>) ->
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or(0);
-    let uptime = System::uptime();
+    let uptime = uptime();
     let total_mem = sys.total_memory();
 
     // filter
@@ -1163,7 +1153,7 @@ pub struct TopState {
 
 impl TopState {
     pub fn new() -> Self {
-        let mut sys = System::new();
+        let mut sys = new_system();
         warmup_snapshot(&mut sys);
         Self {
             sys,
@@ -1185,7 +1175,7 @@ impl TopState {
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_secs())
             .unwrap_or(0);
-        let uptime = System::uptime();
+        let uptime = uptime();
         let total_mem = self.sys.total_memory();
 
         let mut processes: Vec<ProcessInfo> = self

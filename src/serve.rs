@@ -1859,7 +1859,7 @@ fn handle_conn<S: Read + Write>(mut stream: S, shared: Arc<Shared>, peer: IpAddr
                 let body = format!(
                     "{{\"ok\":true,\"status\":\"ok\",\"version\":\"{}\",\"uptime_secs\":{},\"sampling\":{}}}",
                     env!("CARGO_PKG_VERSION"),
-                    sysinfo::System::uptime(),
+                    crate::collect::uptime(),
                     sampling,
                 );
                 respond_extra(
