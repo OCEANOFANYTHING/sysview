@@ -29,7 +29,7 @@ pub fn csv(section: ExportSection, cli: &Cli) -> String {
 fn host_csv() -> String {
     let mut out = String::from("section,metric,value\n");
     let facts = collect::system_info();
-    let mut sys = sysinfo::System::new();
+    let mut sys = collect::new_system();
     let cpu = collect::cpu(&mut sys);
     let mem = collect::memory(&mut sys);
 
@@ -73,7 +73,7 @@ fn procs_csv(cli: &Cli) -> String {
     let mut out = String::from(
         "pid,name,user,cpu_percent,memory_bytes,memory_percent,state,threads,uptime_secs\n",
     );
-    let mut sys = sysinfo::System::new();
+    let mut sys = collect::new_system();
     for p in collect::processes_filtered(&mut sys, cli) {
         let _ = writeln!(
             out,

@@ -9,7 +9,6 @@
 use std::net::{IpAddr, Ipv4Addr};
 
 use serde::Serialize;
-use sysinfo::Networks;
 
 use crate::model::IfaceKind;
 
@@ -41,9 +40,8 @@ impl Iface {
 
 /// Lists interfaces (name-sorted) with their addresses.
 pub fn list() -> Vec<Iface> {
-    let nets = Networks::new_with_refreshed_list();
+    let nets = crate::collect::read_networks();
     let mut out: Vec<Iface> = nets
-        .list()
         .iter()
         .map(|(name, data)| {
             let ips: Vec<String> = data
@@ -53,8 +51,8 @@ pub fn list() -> Vec<Iface> {
                 .collect();
             let mac = data.mac_address().to_string();
             Iface {
-                name: name.clone(),
-                kind: classify(name),
+                kind: classify(&name.to_string_lossy()),
+                name: name.to_string_lossy().into_owned(),
                 mac: if mac == "00:00:00:00:00:00" {
                     String::new()
                 } else {

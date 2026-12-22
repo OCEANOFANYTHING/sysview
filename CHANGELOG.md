@@ -3,8 +3,30 @@
 All notable changes to **sysview** are documented here, newest first.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-Releases are tagged `v0.1.0` … `v0.5.0` with prebuilt binaries on the
+Releases are tagged `v0.1.0` … `v0.5.1` with prebuilt binaries on the
 [GitHub Releases](https://github.com/OCEANOFANYTHING/sysview/releases) page.
+
+## [v0.5.1] - 2026-12-23
+
+A maintenance release: no new commands, and the JSON output is unchanged.
+
+### Fixed
+
+These come with sysinfo 0.40.5, the library sysview reads the system through
+(it was 0.39.6):
+
+- **Windows:** a possible crash while reading temperature sensors.
+- **Linux:** temperatures were missing from the dashboard on boards whose only
+  sensors are thermal zones, such as a Raspberry Pi.
+- **Linux:** a sensor's highest temperature is kept while the dashboard runs,
+  instead of following the current one down.
+
+### Changed
+
+- A load average that cannot be read is now reported as missing on every
+  system, never as `0`.
+- Dependencies brought up to date, among them rustls 0.23.49 (used by
+  `sysview update`).
 
 ## [v0.5.0] - 2026-11-01
 
