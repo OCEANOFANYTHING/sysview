@@ -3,8 +3,24 @@
 All notable changes to **sysview** are documented here, newest first.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-Releases are tagged `v0.1.0` … `v0.5.1` with prebuilt binaries on the
+Releases are tagged `v0.1.0` … `v0.5.2` with prebuilt binaries on the
 [GitHub Releases](https://github.com/OCEANOFANYTHING/sysview/releases) page.
+
+## [v0.5.2] - 2026-12-23
+
+A small security update: no new commands, and the output is unchanged.
+
+### Fixed
+
+- `sysview update` rejects certificates issued through emSign intermediates
+  whose private keys became public (rustls-webpki 0.103.17,
+  [RUSTSEC-2026-0382](https://rustsec.org/advisories/RUSTSEC-2026-0382)).
+
+### Added
+
+- Every release file has a build attestation: `gh attestation verify <file>
+  --repo OCEANOFANYTHING/sysview` shows that GitHub built it from this source.
+- `sysview.spdx.json` in each release lists every dependency (SBOM).
 
 ## [v0.5.1] - 2026-12-23
 
