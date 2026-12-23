@@ -143,7 +143,13 @@ jobs:
           printf '\n---\nFull changelog: https://github.com/OCEANOFANYTHING/sysview/blob/main/CHANGELOG.md\n' >> notes.md
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
-          subject-checksums: SHA256SUMS
+          subject-path: |
+            sysview-linux-x86_64-musl
+            sysview-linux-aarch64-musl
+            sysview-windows-x86_64.exe
+            sysview-mac-universal
+            SHA256SUMS
+            sysview.spdx.json
       - uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3
         with:
           files: |

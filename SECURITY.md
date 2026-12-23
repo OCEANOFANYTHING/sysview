@@ -6,7 +6,7 @@ Examples: reaching the dashboard or its settings without the token, `serve --pub
 
 Fixes go into the next release, so please check that the problem is still there in the [latest version](https://github.com/OCEANOFANYTHING/sysview/releases/latest) first.
 
-Every release file is built by GitHub Actions from the tagged source. In releases after v0.5.1, to check that a file you downloaded came from there:
+Every program file is built by GitHub Actions from the tagged source. In releases after v0.5.1, to check that a file you downloaded came from there:
 
 ```shell
 gh attestation verify <file> --repo OCEANOFANYTHING/sysview
