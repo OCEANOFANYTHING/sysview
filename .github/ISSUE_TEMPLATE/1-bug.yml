@@ -1,0 +1,50 @@
+name: Something doesn't work
+description: Report a bug
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please don't post tokens, keys, computer names or addresses. Cover them in screenshots.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen again?
+      placeholder: |
+        1. Run sysview ...
+        2. Open ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: sysview version (sysview --version)
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System, for example Debian 13, Windows 11 or macOS 15, and the browser if it is about the dashboard
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      options:
+        - "Dashboard"
+        - "Fleet page"
+        - "A command in the terminal"
+        - "A wrong or missing number"
+        - "Running as a service"
+        - "Updating"
+        - "Somewhere else"
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or anything else
