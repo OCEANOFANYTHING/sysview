@@ -28,6 +28,8 @@ Sponsored & developed by [N&D Co — Brand & Growth Agency](https://ndcompany.in
 - [Options](#options)
 - [Notes](#notes)
 - [Development](#development)
+- [Contributing](#contributing)
+- [Contributors](#contributors)
 - [Release history](#release-history)
 - [Changelog](CHANGELOG.md)
 
@@ -678,6 +680,14 @@ git tag v0.3.1 && git push origin v0.3.1
 Run the dashboard and verify it live on the default port (`http://127.0.0.1:8080/`),
 or use `--port` for an ad-hoc check. The startup banner prints the URL, sample
 interval and any token - useful in the systemd journal.
+
+## Contributing
+
+Bug reports, testing on hardware we don't have, design and code are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) shows how to start, and the [good first issues](https://github.com/OCEANOFANYTHING/sysview/contribute) say which file to open and how to test.
+
+## Contributors
+
+People who have helped, listed with their permission. The list starts empty: [be the first](CONTRIBUTING.md).
 
 ## Release history
 
