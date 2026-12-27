@@ -1,6 +1,7 @@
 mod collect;
 mod diff;
 mod export;
+mod gpu;
 mod history;
 mod iface;
 mod keys;
@@ -181,7 +182,7 @@ pub enum Section {
     Sensors,
     /// cgroup v2 limits for this process (Linux; containers and services)
     Cgroup,
-    /// GPUs the kernel reports (Linux; amdgpu and Intel expose usage and VRAM)
+    /// Graphics cards with usage, memory and temperature where the system knows them
     Gpu,
     /// Listening TCP ports (Linux; reads /proc/net)
     Ports,

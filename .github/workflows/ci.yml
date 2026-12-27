@@ -31,3 +31,5 @@ jobs:
       - run: cargo fmt -- --check
       - run: cargo test --locked
       - run: cargo clippy --all-targets -- -D warnings
+      # Runs the real system calls, which unit tests cannot.
+      - run: cargo run --locked -- gpu

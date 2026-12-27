@@ -276,17 +276,18 @@ pub struct CgroupInfo {
     pub pressure_io: Option<f64>,
 }
 
-/// One GPU as the kernel's DRM subsystem exposes it in sysfs.
+/// One GPU: from sysfs on Linux, from the display kernel on Windows, from the
+/// I/O registry on macOS. What the system does not tell stays `None`.
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct GpuInfo {
-    /// DRM node name, e.g. `card0`.
+    /// DRM node name on Linux, e.g. `card0`; the card's name elsewhere.
     pub card: String,
     /// Vendor name where the PCI id is a known one, otherwise `PCI`.
     pub vendor: String,
     /// PCI id as `vendor:device` (hex).
     pub device_id: String,
     pub driver: Option<String>,
-    /// VRAM and busy-percent are amdgpu-only in sysfs; the proprietary NVIDIA
+    /// On Linux VRAM and busy-percent are amdgpu-only in sysfs; the proprietary NVIDIA
     /// driver exposes neither without NVML.
     pub vram_total: Option<u64>,
     pub vram_used: Option<u64>,

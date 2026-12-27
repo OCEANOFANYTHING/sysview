@@ -414,9 +414,10 @@ mod sysfs_parse_tests {
     }
 }
 
-/// GPUs the kernel exposes through DRM. Only amdgpu and Intel put usage and
-/// VRAM in sysfs, so a card driven by the proprietary NVIDIA module shows its
-/// identity and driver with no numbers rather than a wrong figure.
+/// Graphics cards. On Linux the ones the kernel exposes through DRM: only
+/// amdgpu and Intel put usage and VRAM in sysfs, so a card driven by the
+/// proprietary NVIDIA module shows its identity and driver with no numbers
+/// rather than a wrong figure. Windows and macOS are in `gpu`.
 pub fn gpus() -> Vec<GpuInfo> {
     #[cfg(target_os = "linux")]
     {
@@ -439,25 +440,31 @@ pub fn gpus() -> Vec<GpuInfo> {
         out.sort_by(|a, b| a.card.cmp(&b.card));
         out
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(any(windows, target_os = "macos"))]
+    {
+        crate::gpu::gpus()
+    }
+    #[cfg(not(any(target_os = "linux", windows, target_os = "macos")))]
     {
         Vec::new()
+    }
+}
+
+/// Vendor name for a PCI id written `vendor:device`.
+#[cfg(any(target_os = "linux", windows, test))]
+pub fn pci_vendor(device_id: &str) -> &'static str {
+    match device_id.split(':').next() {
+        Some("1002") => "AMD",
+        Some(id) if id.eq_ignore_ascii_case("10DE") => "NVIDIA",
+        Some("8086") => "Intel",
+        _ => "PCI",
     }
 }
 
 #[cfg(any(target_os = "linux", test))]
 fn gpu_from(card: &str, dev: &Path, uevent: &str) -> GpuInfo {
     let device_id = uevent_field(uevent, "PCI_ID=").unwrap_or("-").to_string();
-    let vendor = device_id
-        .split_once(':')
-        .map(|(v, _)| match v.to_ascii_uppercase().as_str() {
-            "1002" => "AMD",
-            "10DE" => "NVIDIA",
-            "8086" => "Intel",
-            _ => "PCI",
-        })
-        .unwrap_or("PCI")
-        .to_string();
+    let vendor = pci_vendor(&device_id).to_string();
     let number = |name: &str| -> Option<u64> {
         std::fs::read_to_string(dev.join(name))
             .ok()?
