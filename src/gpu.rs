@@ -214,8 +214,11 @@ mod windows {
                 query::<PerfData>(handle, PERF_DATA),
             )
         };
-        // Virtual displays (remote desktop, USB docks) have no PCI vendor.
-        if kind & SOFTWARE_DEVICE != 0 || ids.vendor == 0 || ids.vendor > 0xFFFF {
+        // Virtual displays (remote desktop, USB docks) have no PCI vendor. On a
+        // server without a card the software renderer lacks its flag, so its
+        // id is checked too.
+        let software = kind & SOFTWARE_DEVICE != 0 || (ids.vendor, ids.device) == (0x1414, 0x8C);
+        if software || ids.vendor == 0 || ids.vendor > 0xFFFF {
             return None;
         }
         let device_id = format!("{:04X}:{:04X}", ids.vendor, ids.device);
