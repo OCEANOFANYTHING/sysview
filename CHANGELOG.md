@@ -3,10 +3,12 @@
 All notable changes to **sysview** are documented here, newest first.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-Releases are tagged `v0.1.0` … `v0.5.2` with prebuilt binaries on the
+Releases are tagged `v0.1.0` … `v0.6.0` with prebuilt binaries on the
 [GitHub Releases](https://github.com/OCEANOFANYTHING/sysview/releases) page.
 
-## [Unreleased]
+## [v0.6.0] - 2027-01-03
+
+`sysview gpu` now works on Windows and macOS, not only on Linux.
 
 ### Added
 
