@@ -142,7 +142,7 @@ sysview export --format csv --section disks
                                          CSV for one section
 sysview diff before.json                  Compare a snapshot with the live host
 sysview cgroup                            cgroup v2 limits for this process (Linux)
-sysview gpu                               GPUs the kernel reports (Linux)
+sysview gpu                               Graphics cards: usage, memory, temperature
 sysview service install                   Run the dashboard as an OS service
 sysview update                           Update to the latest release
 ```

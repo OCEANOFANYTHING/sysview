@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Releases are tagged `v0.1.0` … `v0.5.2` with prebuilt binaries on the
 [GitHub Releases](https://github.com/OCEANOFANYTHING/sysview/releases) page.
 
+## [Unreleased]
+
+### Added
+
+- **`sysview gpu` on Windows and macOS.** Windows: name, usage (the busiest
+  engine, as Task Manager counts it), dedicated memory, and the temperature
+  where the driver reports it. macOS: name and usage. No new dependency.
+
 ## [v0.5.2] - 2026-12-23
 
 A small security update: no new commands, and the output is unchanged.

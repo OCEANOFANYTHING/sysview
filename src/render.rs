@@ -328,7 +328,7 @@ pub fn cgroup(info: &Option<CgroupInfo>, opts: &RenderOpts) -> String {
 /// GPUs the kernel exposes, with only the numbers the kernel actually has.
 pub fn gpus(list: &[GpuInfo], opts: &RenderOpts) -> String {
     if list.is_empty() {
-        return header("GPU", opts) + "  (no GPU reported by the kernel)\n";
+        return header("GPU", opts) + "  (no GPU reported by the system)\n";
     }
     let headers = [
         "Card", "Vendor", "PCI id", "Driver", "VRAM", "Usage", "Temp",
